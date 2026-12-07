@@ -1,8 +1,8 @@
-# AI Interview Analyzer 🎙️💼
+# AI Interview Analyzer 
 
 An end-to-end, full-stack application that provides highly realistic AI mock interviews. Practice your interviewing skills with real-time voice transcription, dynamic AI-generated questions tailored to your specific role, and instant, actionable feedback.
 
-## ✨ Features
+## Features
 
 - **Dynamic Questions:** Select a target role and experience level, and the AI (powered by Groq) instantly generates highly relevant interview questions.
 - **Voice Analysis:** Speak naturally using your microphone. The Web Speech API transcribes your answers in real-time.
@@ -11,7 +11,7 @@ An end-to-end, full-stack application that provides highly realistic AI mock int
 - **Secure Authentication:** Complete login and signup flows managed by Supabase.
 - **Dashboard & History:** Track all of your past interviews and see your scores at a glance. 
 
-## 🛠️ Tech Stack
+##  Tech Stack
 
 - **Frontend:** React, TypeScript, Tailwind CSS, Vite, Lucide React, Canvas Confetti
 - **Backend:** Node.js, Express, TypeScript, Groq API (Llama3)
@@ -63,8 +63,7 @@ npm run dev
 
 The application should now be running on `http://localhost:5173`.
 
-## 🤝 Contributing
+##  Contributing
 Contributions, issues, and feature requests are welcome! Feel free to check the issues page.
 
-## 📝 License
-This project is open-source and available under the MIT License.
+
