@@ -88,9 +88,6 @@ export const Dashboard: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-cream to-olive/30 dark:from-brown-dark dark:to-black relative overflow-hidden text-gray-900 dark:text-gray-100">
-      {/* Decorative background elements */}
-      <div className="absolute top-0 right-0 w-1/3 h-1/3 bg-brown-med/20 rounded-full blur-[100px] -z-10 animate-float" />
-      <div className="absolute bottom-0 left-0 w-1/2 h-1/2 bg-olive/20 rounded-full blur-[120px] -z-10 animate-float-delayed" />
 
       <nav className="glass border-b border-white/20 dark:border-gray-700/50 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -105,7 +102,7 @@ export const Dashboard: React.FC = () => {
               </span>
               <button
                 onClick={signOut}
-                className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400 transition-colors bg-white/50 dark:bg-gray-800/50 px-3 py-1.5 rounded-full shadow-sm hover:shadow"
+                className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400 transition-colors bg-white/50 dark:bg-gray-800/50 px-3 py-1.5 rounded-md shadow-sm hover:shadow"
               >
                 <LogOut className="h-4 w-4" />
                 <span className="hidden sm:inline">Sign out</span>
@@ -240,7 +237,7 @@ export const Dashboard: React.FC = () => {
                      <div>
                        <h3 className="font-bold text-gray-900 dark:text-white group-hover:text-primary transition-colors">{int.role}</h3>
                        <div className="flex items-center gap-3 text-xs font-medium text-gray-500 dark:text-gray-400 mt-1.5">
-                         <span className="bg-gray-100 dark:bg-white/10 px-2.5 py-0.5 rounded-full text-gray-700 dark:text-gray-300">{int.experience_level}</span>
+                         <span className="bg-gray-100 dark:bg-white/10 px-2.5 py-0.5 rounded-md text-gray-700 dark:text-gray-300">{int.experience_level}</span>
                          <span>{new Date(int.created_at).toLocaleDateString()}</span>
                        </div>
                      </div>
@@ -251,20 +248,20 @@ export const Dashboard: React.FC = () => {
                            <span className="text-[9px] uppercase font-bold tracking-wider text-gray-500">Score</span>
                          </div>
                        ) : (
-                         <span className="text-xs px-2.5 py-1 bg-yellow-100 text-yellow-800 dark:bg-yellow-900/50 dark:text-yellow-400 rounded-full font-bold shadow-sm mr-2">
+                         <span className="text-xs px-2.5 py-1 bg-yellow-100 text-yellow-800 dark:bg-yellow-900/50 dark:text-yellow-400 rounded-md font-bold shadow-sm mr-2">
                            Incomplete
                          </span>
                        )}
                        
                        <button
                          onClick={(e) => handleDelete(e, int.id)}
-                         className="h-8 w-8 rounded-full bg-red-100/50 dark:bg-red-900/30 flex items-center justify-center hover:bg-red-200 dark:hover:bg-red-800/50 transition-colors z-10"
+                         className="h-8 w-8 rounded-md bg-red-100/50 dark:bg-red-900/30 flex items-center justify-center hover:bg-red-200 dark:hover:bg-red-800/50 transition-colors z-10"
                          title="Delete Interview"
                        >
                          <Trash2 className="h-4 w-4 text-red-600 dark:text-red-400" />
                        </button>
 
-                       <div className="h-8 w-8 rounded-full bg-gray-100/50 dark:bg-white/5 flex items-center justify-center group-hover:bg-primary/10 transition-colors">
+                       <div className="h-8 w-8 rounded-md bg-gray-100/50 dark:bg-white/5 flex items-center justify-center group-hover:bg-primary/10 transition-colors">
                          <ChevronRight className="h-4 w-4 text-gray-400 group-hover:text-primary transition-colors" />
                        </div>
                      </div>

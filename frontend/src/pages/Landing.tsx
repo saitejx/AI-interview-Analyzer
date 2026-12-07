@@ -4,19 +4,25 @@ import { Bot, Mic, BarChart3, ArrowRight } from 'lucide-react';
 
 export const Landing: React.FC = () => {
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
       <nav className="border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16 items-center">
-            <div className="flex items-center gap-2">
-              <Bot className="h-8 w-8 text-primary" />
-              <span className="font-bold text-xl dark:text-white">AI Interviewer</span>
-            </div>
+            <Link to="/" className="flex items-center gap-2">
+              <Bot className="h-7 w-7 text-primary" />
+              <span className="font-bold text-xl dark:text-white">Interview Analyzer</span>
+            </Link>
             <div className="flex items-center gap-4">
-              <Link to="/login" className="text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white font-medium">
+              <Link
+                to="/login"
+                className="text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white font-medium"
+              >
                 Log in
               </Link>
-              <Link to="/signup" className="bg-primary text-white px-4 py-2 rounded-md font-medium hover:bg-brown-dark transition-colors">
+              <Link
+                to="/signup"
+                className="bg-primary text-white px-4 py-2 rounded-md font-medium hover:bg-brown-dark transition-colors"
+              >
                 Get Started
               </Link>
             </div>
@@ -24,54 +30,79 @@ export const Landing: React.FC = () => {
         </div>
       </nav>
 
-      <main>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-20 text-center animate-slide-up">
-          <h1 className="text-5xl font-extrabold tracking-tight text-gray-900 dark:text-white sm:text-7xl mb-6">
-            Master your next interview with <span className="text-gradient">AI</span>
+      <main className="flex-1">
+        <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-16 text-center">
+          <h1 className="text-4xl font-extrabold tracking-tight text-gray-900 dark:text-white sm:text-6xl mb-6">
+            Structured mock interviews with instant answer scoring
           </h1>
-          <p className="mt-6 text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto mb-10 leading-relaxed">
-            Practice realistic interviews tailored to your role. Get instant, actionable feedback on your technical skills, communication, and confidence.
+          <p className="mt-4 text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto mb-10 leading-relaxed">
+            Choose a target role and experience level, record your spoken answers in real time, and review a breakdown of technical accuracy, communication clarity, and suggested improvements.
           </p>
           <div className="flex justify-center gap-4">
-            <Link to="/signup" className="flex items-center gap-2 bg-primary text-white px-8 py-4 rounded-full font-bold text-lg hover:bg-brown-dark transition-all shadow-lg hover:shadow-2xl hover:-translate-y-1">
-              Start Practicing Now
+            <Link
+              to="/signup"
+              className="inline-flex items-center gap-2 bg-primary text-white px-6 py-3.5 rounded-md font-semibold text-base hover:bg-brown-dark transition-colors shadow-sm"
+            >
+              Start a Practice Session
               <ArrowRight className="h-5 w-5" />
             </Link>
+            <Link
+              to="/login"
+              className="inline-flex items-center gap-2 border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 px-6 py-3.5 rounded-md font-semibold text-base hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+            >
+              Sign In
+            </Link>
           </div>
-        </div>
+        </section>
 
-        <div className="bg-cream dark:bg-[#111827] py-24 relative overflow-hidden">
-          {/* Decorative background blobs */}
-          <div className="absolute top-0 left-1/4 w-96 h-96 bg-brown-med/20 rounded-full blur-3xl -z-10 animate-float" />
-          <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-olive/20 rounded-full blur-3xl -z-10 animate-float-delayed" />
-          
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            <div className="grid md:grid-cols-3 gap-12">
-              <div className="text-center animate-slide-up" style={{ animationDelay: '0.1s' }}>
-                <div className="mx-auto h-20 w-20 bg-brown-med/10 dark:bg-brown-med/20 rounded-2xl flex items-center justify-center mb-6 text-primary shadow-sm border border-brown-med/20 animate-float">
-                  <Bot className="h-10 w-10" />
+        <section className="bg-cream dark:bg-[#111827] py-20 border-t border-gray-200 dark:border-gray-800">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid md:grid-cols-3 gap-10">
+              <div className="bg-white/70 dark:bg-gray-800/70 border border-gray-200 dark:border-gray-700 rounded-lg p-8">
+                <div className="h-12 w-12 bg-brown-med/10 dark:bg-brown-med/20 rounded-lg flex items-center justify-center mb-5 text-primary border border-brown-med/20">
+                  <Bot className="h-6 w-6" />
                 </div>
-                <h3 className="text-2xl font-bold mb-4 dark:text-white">Smart Questions</h3>
-                <p className="text-gray-600 dark:text-gray-400 text-lg leading-relaxed">Dynamically generated questions based on your specific role and experience level.</p>
+                <h2 className="text-xl font-bold mb-3 dark:text-white">Role-Specific Questions</h2>
+                <p className="text-gray-600 dark:text-gray-400 text-base leading-relaxed">
+                  Questions are generated for the exact job title and seniority level you enter before each session.
+                </p>
               </div>
-              <div className="text-center animate-slide-up" style={{ animationDelay: '0.2s' }}>
-                <div className="mx-auto h-20 w-20 bg-olive/10 dark:bg-olive/20 rounded-2xl flex items-center justify-center mb-6 text-olive shadow-sm border border-olive/20 animate-float-delayed">
-                  <Mic className="h-10 w-10" />
+              <div className="bg-white/70 dark:bg-gray-800/70 border border-gray-200 dark:border-gray-700 rounded-lg p-8">
+                <div className="h-12 w-12 bg-olive/10 dark:bg-olive/20 rounded-lg flex items-center justify-center mb-5 text-olive border border-olive/20">
+                  <Mic className="h-6 w-6" />
                 </div>
-                <h3 className="text-2xl font-bold mb-4 dark:text-white">Voice Analysis</h3>
-                <p className="text-gray-600 dark:text-gray-400 text-lg leading-relaxed">Answer naturally with your voice. We analyze speaking pace, filler words, and confidence.</p>
+                <h2 className="text-xl font-bold mb-3 dark:text-white">Real-Time Transcription</h2>
+                <p className="text-gray-600 dark:text-gray-400 text-base leading-relaxed">
+                  Speak your answers using your microphone with live browser transcription, or type responses if mic access is unavailable.
+                </p>
               </div>
-              <div className="text-center animate-slide-up" style={{ animationDelay: '0.3s' }}>
-                <div className="mx-auto h-20 w-20 bg-brown-dark/10 dark:bg-brown-dark/20 rounded-2xl flex items-center justify-center mb-6 text-brown-dark shadow-sm border border-brown-dark/20 animate-float">
-                  <BarChart3 className="h-10 w-10" />
+              <div className="bg-white/70 dark:bg-gray-800/70 border border-gray-200 dark:border-gray-700 rounded-lg p-8">
+                <div className="h-12 w-12 bg-brown-dark/10 dark:bg-brown-dark/20 rounded-lg flex items-center justify-center mb-5 text-brown-dark dark:text-cream border border-brown-dark/20">
+                  <BarChart3 className="h-6 w-6" />
                 </div>
-                <h3 className="text-2xl font-bold mb-4 dark:text-white">Detailed Feedback</h3>
-                <p className="text-gray-600 dark:text-gray-400 text-lg leading-relaxed">Get a comprehensive scorecard and suggested improved answers to level up your skills.</p>
+                <h2 className="text-xl font-bold mb-3 dark:text-white">Question-by-Question Review</h2>
+                <p className="text-gray-600 dark:text-gray-400 text-base leading-relaxed">
+                  See scores for technical knowledge, communication, and confidence alongside strengths, gaps, and a revised sample answer.
+                </p>
               </div>
             </div>
           </div>
-        </div>
+        </section>
       </main>
+
+      <footer className="border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 py-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
+          <span>Interview Analyzer</span>
+          <div className="flex items-center gap-6">
+            <Link to="/privacy" className="hover:text-gray-900 dark:hover:text-white transition-colors">
+              Privacy Policy
+            </Link>
+            <Link to="/terms" className="hover:text-gray-900 dark:hover:text-white transition-colors">
+              Terms and Conditions
+            </Link>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 };

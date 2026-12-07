@@ -8,6 +8,8 @@ import { Signup } from './pages/Signup';
 import { Dashboard } from './pages/Dashboard';
 import { InterviewRoom } from './pages/InterviewRoom';
 import { Results } from './pages/Results';
+import { PrivacyPolicy } from './pages/PrivacyPolicy';
+import { Terms } from './pages/Terms';
 import { ProtectedRoute } from './components/ProtectedRoute';
 
 function App() {
@@ -37,6 +39,8 @@ function App() {
           path="/signup" 
           element={user ? <Navigate to="/dashboard" replace /> : <Signup />} 
         />
+        <Route path="/privacy" element={<PrivacyPolicy />} />
+        <Route path="/terms" element={<Terms />} />
 
         {/* Protected Routes */}
         <Route element={<ProtectedRoute />}>

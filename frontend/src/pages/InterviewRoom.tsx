@@ -84,7 +84,7 @@ export const InterviewRoom: React.FC = () => {
     const currentQId = questions[currentIndex].id;
     
     // final state of answers to save
-    const finalAnswers = { ...answers, [currentQId]: transcript };
+    const finalAnswers: Record<string, string> = { ...answers, [currentQId]: transcript };
 
     try {
       // 1. Insert into answers table
@@ -95,7 +95,7 @@ export const InterviewRoom: React.FC = () => {
           .insert({ 
             question_id: q.id, 
             transcript: answerText,
-            word_count: answerText.split(' ').filter(w => w.length > 0).length
+            word_count: answerText.split(' ').filter((w: string) => w.length > 0).length
           });
       }
 
@@ -126,14 +126,12 @@ export const InterviewRoom: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-cream to-olive/30 dark:from-brown-dark dark:to-black relative overflow-hidden flex flex-col">
-      {/* Decorative background */}
-      <div className="absolute top-0 right-1/4 w-96 h-96 bg-primary/20 rounded-full blur-3xl -z-10 animate-float" />
       
       <header className="glass border-b border-white/10 p-4 flex justify-between items-center sticky top-0 z-50">
         <h1 className="text-xl font-bold text-white flex items-center gap-2 drop-shadow-md">
           {interview.role} Interview
         </h1>
-        <div className="bg-black/30 backdrop-blur-md px-4 py-1.5 rounded-full text-sm font-bold text-cream border border-white/10 shadow-inner">
+        <div className="bg-black/30 backdrop-blur-md px-4 py-1.5 rounded-md text-sm font-bold text-cream border border-white/10 shadow-inner">
           Question {currentIndex + 1} of {questions.length}
         </div>
       </header>
@@ -209,7 +207,7 @@ export const InterviewRoom: React.FC = () => {
                   !isRecording ? (
                     <button 
                       onClick={startRecording}
-                      className="flex items-center gap-2 px-6 py-3 bg-red-500 text-white rounded-full font-bold shadow hover:bg-red-600 transition-all active:scale-95"
+                      className="flex items-center gap-2 px-6 py-3 bg-red-500 text-white rounded-lg font-bold shadow hover:bg-red-600 transition-all active:scale-95"
                     >
                       <Mic className="h-5 w-5" />
                       Start Recording
@@ -217,7 +215,7 @@ export const InterviewRoom: React.FC = () => {
                   ) : (
                     <button 
                       onClick={stopRecording}
-                      className="flex items-center gap-2 px-6 py-3 bg-gray-800 dark:bg-gray-700 text-white rounded-full font-bold shadow hover:bg-gray-900 dark:hover:bg-gray-600 transition-all active:scale-95 animate-pulse"
+                      className="flex items-center gap-2 px-6 py-3 bg-gray-800 dark:bg-gray-700 text-white rounded-lg font-bold shadow hover:bg-gray-900 dark:hover:bg-gray-600 transition-all active:scale-95 animate-pulse"
                     >
                       <MicOff className="h-5 w-5" />
                       Stop Recording
@@ -231,7 +229,7 @@ export const InterviewRoom: React.FC = () => {
                   {!isLastQuestion ? (
                     <button 
                       onClick={handleNextQuestion}
-                      className={`flex items-center gap-2 px-6 py-3 text-white rounded-full font-bold shadow-lg transition-all hover:scale-105 active:scale-95 ${transcript.trim().length > 0 ? 'bg-primary hover:bg-blue-700' : 'bg-gray-400 hover:bg-gray-500'}`}
+                      className={`flex items-center gap-2 px-6 py-3 text-white rounded-lg font-bold shadow-lg transition-all hover:scale-105 active:scale-95 ${transcript.trim().length > 0 ? 'bg-primary hover:bg-blue-700' : 'bg-gray-400 hover:bg-gray-500'}`}
                     >
                       {transcript.trim().length > 0 ? 'Next Question' : 'Skip Question'}
                       <ArrowRight className="h-5 w-5" />
@@ -240,7 +238,7 @@ export const InterviewRoom: React.FC = () => {
                     <button 
                       onClick={handleFinishInterview}
                       disabled={isSubmitting}
-                      className="flex items-center gap-2 px-6 py-3 bg-green-500 text-white rounded-full font-bold shadow-lg hover:shadow-xl hover:bg-green-600 transition-all hover:scale-105 active:scale-95 disabled:opacity-70 disabled:hover:scale-100"
+                      className="flex items-center gap-2 px-6 py-3 bg-green-500 text-white rounded-lg font-bold shadow-lg hover:shadow-xl hover:bg-green-600 transition-all hover:scale-105 active:scale-95 disabled:opacity-70 disabled:hover:scale-100"
                     >
                       {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <CheckCircle className="h-5 w-5" />}
                       Finish & Evaluate

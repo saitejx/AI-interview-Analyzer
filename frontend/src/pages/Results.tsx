@@ -1,12 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { Loader2, ArrowLeft, CheckCircle2, AlertCircle, Lightbulb, ChevronDown, ChevronUp } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
 export const Results: React.FC = () => {
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [interview, setInterview] = useState<any>(null);
   const [questions, setQuestions] = useState<any[]>([]);
@@ -93,9 +92,6 @@ export const Results: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-cream to-olive/30 dark:from-brown-dark dark:to-black relative overflow-hidden text-gray-900 dark:text-gray-100">
-      {/* Decorative background elements */}
-      <div className="absolute top-0 right-0 w-1/3 h-1/3 bg-brown-med/20 rounded-full blur-[100px] -z-10 animate-float" />
-      <div className="absolute bottom-0 left-0 w-1/2 h-1/2 bg-olive/20 rounded-full blur-[120px] -z-10 animate-float-delayed" />
       
       <nav className="glass border-b border-white/20 dark:border-gray-700/50 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -124,7 +120,7 @@ export const Results: React.FC = () => {
                 <span className="text-xs font-bold text-gray-400 mt-1 uppercase tracking-wider">/ 100</span>
               </div>
             </div>
-            <p className="mt-6 font-bold text-gray-700 dark:text-gray-200 bg-gray-100 dark:bg-gray-700/50 px-4 py-1.5 rounded-full">{interview.role} ({interview.experience_level})</p>
+            <p className="mt-6 font-bold text-gray-700 dark:text-gray-200 bg-gray-100 dark:bg-gray-700/50 px-4 py-1.5 rounded-md">{interview.role} ({interview.experience_level})</p>
           </div>
 
           <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg border border-gray-100 dark:border-gray-700 md:col-span-2">
