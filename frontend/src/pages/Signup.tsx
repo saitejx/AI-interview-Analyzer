@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
-import { UserPlus, Mail, Lock, User, AlertCircle } from 'lucide-react';
+import { Mail, Lock, User, AlertCircle } from 'lucide-react';
+import { BrandLogo } from '../components/BrandLogo';
 
 export const Signup: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -15,15 +16,15 @@ export const Signup: React.FC = () => {
     e.preventDefault();
     setLoading(true);
     setError(null);
-    
+
     const { error } = await supabase.auth.signUp({
       email,
       password,
       options: {
         data: {
           full_name: fullName,
-        }
-      }
+        },
+      },
     });
 
     if (error) {
@@ -35,101 +36,104 @@ export const Signup: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 px-4">
-      <div className="max-w-md w-full space-y-8 bg-white dark:bg-gray-800 p-8 rounded-xl shadow-lg border border-gray-100 dark:border-gray-700">
-        <div className="text-center">
-          <div className="mx-auto h-12 w-12 bg-primary/10 rounded-full flex items-center justify-center mb-4">
-            <UserPlus className="h-6 w-6 text-primary" />
-          </div>
-          <h2 className="text-3xl font-extrabold text-gray-900 dark:text-white">Create an account</h2>
-          <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
-            Start practicing for your next interview
-          </p>
+    <div className="min-h-screen bg-[#F4F4F4] text-[#252525] flex flex-col justify-center px-4 py-12">
+      <div className="max-w-md w-full mx-auto">
+        <div className="mb-8 text-center">
+          <Link to="/" className="inline-flex">
+            <BrandLogo />
+          </Link>
         </div>
 
-        {error && (
-          <div className="bg-red-50 dark:bg-red-900/30 p-4 rounded-md flex items-start gap-3 text-red-600 dark:text-red-400">
-            <AlertCircle className="h-5 w-5 mt-0.5 shrink-0" />
-            <p className="text-sm font-medium">{error}</p>
+        <div className="bg-[#FFFFFF] border border-[#CFCFCF] rounded-xl p-6 sm:p-8 shadow-sm">
+          <div className="mb-6">
+            <h1 className="font-heading text-2xl font-bold text-[#252525]">Create an account</h1>
+            <p className="mt-1 text-sm text-[#7D7D7D]">
+              Start practicing for your next interview.
+            </p>
           </div>
-        )}
 
-        <form className="mt-8 space-y-6" onSubmit={handleSignup}>
-          <div className="space-y-4">
+          {error && (
+            <div className="mb-5 p-3.5 rounded-lg bg-[#C65B52]/10 border border-[#C65B52]/30 flex items-start gap-2.5 text-[#C65B52]">
+              <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
+              <p className="text-sm font-medium">{error}</p>
+            </div>
+          )}
+
+          <form className="space-y-4" onSubmit={handleSignup}>
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              <label className="block text-xs font-semibold text-[#252525] mb-1.5">
                 Full Name
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <User className="h-5 w-5 text-gray-400" />
+                  <User className="h-4 w-4 text-[#7D7D7D]" />
                 </div>
                 <input
                   type="text"
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className="pl-10 w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-primary focus:border-primary"
-                  placeholder="John Doe"
+                  className="w-full pl-9 pr-3 py-2.5 text-sm border border-[#CFCFCF] rounded-lg bg-[#FFFFFF] text-[#252525] placeholder-[#7D7D7D]/60 focus:outline-none focus:ring-2 focus:ring-[#252525]/20 focus:border-[#252525] transition-colors"
+                  placeholder="Alex Morgan"
                 />
               </div>
             </div>
+
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              <label className="block text-xs font-semibold text-[#252525] mb-1.5">
                 Email address
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Mail className="h-5 w-5 text-gray-400" />
+                  <Mail className="h-4 w-4 text-[#7D7D7D]" />
                 </div>
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="pl-10 w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-primary focus:border-primary"
+                  className="w-full pl-9 pr-3 py-2.5 text-sm border border-[#CFCFCF] rounded-lg bg-[#FFFFFF] text-[#252525] placeholder-[#7D7D7D]/60 focus:outline-none focus:ring-2 focus:ring-[#252525]/20 focus:border-[#252525] transition-colors"
                   placeholder="you@example.com"
                 />
               </div>
             </div>
+
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              <label className="block text-xs font-semibold text-[#252525] mb-1.5">
                 Password
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Lock className="h-5 w-5 text-gray-400" />
+                  <Lock className="h-4 w-4 text-[#7D7D7D]" />
                 </div>
                 <input
                   type="password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="pl-10 w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-primary focus:border-primary"
-                  placeholder="••••••••"
+                  className="w-full pl-9 pr-3 py-2.5 text-sm border border-[#CFCFCF] rounded-lg bg-[#FFFFFF] text-[#252525] placeholder-[#7D7D7D]/60 focus:outline-none focus:ring-2 focus:ring-[#252525]/20 focus:border-[#252525] transition-colors"
+                  placeholder="Minimum 6 characters"
                   minLength={6}
                 />
               </div>
             </div>
-          </div>
 
-          <div>
             <button
               type="submit"
               disabled={loading}
-              className="w-full flex justify-center py-2.5 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-colors disabled:opacity-50"
+              className="w-full py-2.5 px-4 rounded-lg text-sm font-medium text-white bg-[#252525] hover:bg-[#545454] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#252525] transition-colors disabled:opacity-60 cursor-pointer"
             >
-              {loading ? 'Creating account...' : 'Sign up'}
+              {loading ? 'Creating account...' : 'Create account'}
             </button>
-          </div>
-        </form>
+          </form>
 
-        <p className="mt-2 text-center text-sm text-gray-600 dark:text-gray-400">
-          Already have an account?{' '}
-          <Link to="/login" className="font-medium text-primary hover:text-blue-600">
-            Sign in
-          </Link>
-        </p>
+          <p className="mt-6 text-center text-sm text-[#7D7D7D]">
+            Already have an account?{' '}
+            <Link to="/login" className="font-medium text-[#252525] hover:text-[#545454]">
+              Sign in
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   );

@@ -1,8 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
-import { Loader2, ArrowLeft, CheckCircle2, AlertCircle, Lightbulb, ChevronDown, ChevronUp } from 'lucide-react';
+import {
+  Loader2,
+  ArrowLeft,
+  CheckCircle2,
+  AlertCircle,
+  Lightbulb,
+  ChevronDown,
+  ChevronUp,
+} from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { BrandLogo } from '../components/BrandLogo';
 
 export const Results: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -22,30 +31,48 @@ export const Results: React.FC = () => {
           .single();
 
         if (intError) throw intError;
-        setInterview(interviewData);
 
-        const { data: questionsData, error: qError } = await supabase
+        const { data: qData, error: qError } = await supabase
           .from('questions')
-          .select('*, answers(*)')
+          .select(`
+            *,
+            answers (*)
+          `)
           .eq('interview_id', id)
-          .order('order_index');
+          .order('order_index', { ascending: true });
 
         if (qError) throw qError;
-        setQuestions(questionsData || []);
-        
-        // Trigger confetti for high score!
-        if (interviewData.overall_score >= 80) {
-          setTimeout(() => {
-            confetti({
-              particleCount: 150,
-              spread: 70,
-              origin: { y: 0.6 },
-              colors: ['#2563eb', '#8b5cf6', '#ec4899']
-            });
-          }, 500);
+
+        setInterview(interviewData);
+        setQuestions(qData);
+
+        if (qData && qData.length > 0) {
+          setExpandedQ(qData[0].id);
+        }
+
+        const targetScore = interviewData.overall_score || 0;
+        let current = 0;
+        const step = Math.max(1, Math.ceil(targetScore / 30));
+        const timer = setInterval(() => {
+          current += step;
+          if (current >= targetScore) {
+            setAnimatedScore(targetScore);
+            clearInterval(timer);
+          } else {
+            setAnimatedScore(current);
+          }
+        }, 20);
+
+        if (targetScore >= 75) {
+          confetti({
+            particleCount: 70,
+            spread: 60,
+            origin: { y: 0.6 },
+            colors: ['#252525', '#D9A441', '#EBEBEB'],
+          });
         }
       } catch (err) {
-        console.error("Failed to load results:", err);
+        console.error('Failed to load results:', err);
       } finally {
         setLoading(false);
       }
@@ -54,107 +81,133 @@ export const Results: React.FC = () => {
     fetchResults();
   }, [id]);
 
-  // Animate score from 0
-  useEffect(() => {
-    if (interview?.overall_score && !loading) {
-      let current = 0;
-      const target = interview.overall_score;
-      const step = Math.max(1, Math.floor(target / 40));
-      const interval = setInterval(() => {
-        current += step;
-        if (current >= target) {
-          setAnimatedScore(target);
-          clearInterval(interval);
-        } else {
-          setAnimatedScore(current);
-        }
-      }, 20);
-      return () => clearInterval(interval);
-    }
-  }, [interview, loading]);
-
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-cream to-olive/30 dark:from-brown-dark dark:to-black flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      <div className="min-h-screen flex items-center justify-center bg-[#F4F4F4]">
+        <div className="flex flex-col items-center gap-3">
+          <Loader2 className="h-7 w-7 animate-spin text-[#252525]" />
+          <p className="text-sm text-[#7D7D7D]">Loading evaluation results...</p>
+        </div>
       </div>
     );
   }
 
   if (!interview) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-cream to-olive/30 dark:from-brown-dark dark:to-black flex flex-col items-center justify-center">
-        <h2 className="text-2xl font-bold dark:text-white mb-4">Interview not found</h2>
-        <Link to="/dashboard" className="text-primary hover:underline">Return to Dashboard</Link>
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#F4F4F4] gap-4 px-4">
+        <p className="text-sm font-medium text-[#C65B52]">Interview results not found.</p>
+        <Link
+          to="/dashboard"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#252525] hover:text-[#545454]"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to Dashboard
+        </Link>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-cream to-olive/30 dark:from-brown-dark dark:to-black relative overflow-hidden text-gray-900 dark:text-gray-100">
-      
-      <nav className="glass border-b border-white/20 dark:border-gray-700/50 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center h-16">
-            <Link to="/dashboard" className="flex items-center gap-2 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors">
-              <ArrowLeft className="h-5 w-5" />
-              <span className="font-medium">Back to Dashboard</span>
-            </Link>
-          </div>
+    <div className="min-h-screen bg-[#F4F4F4] text-[#252525] flex flex-col">
+      <header className="bg-[#FFFFFF] border-b border-[#CFCFCF] sticky top-0 z-40">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+          <Link
+            to="/dashboard"
+            className="inline-flex items-center gap-2 text-sm font-medium text-[#7D7D7D] hover:text-[#252525] transition-colors"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Back to Dashboard
+          </Link>
+          <BrandLogo size="sm" />
         </div>
-      </nav>
+      </header>
 
-      <main className="max-w-5xl mx-auto p-6 space-y-8">
-        
+      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
         {/* Top Overview Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 animate-slide-up">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-xl shadow-blue-500/5 border border-gray-100 dark:border-gray-700 flex flex-col items-center justify-center text-center transform transition-transform hover:scale-105">
-            <h3 className="text-gray-500 dark:text-gray-400 text-sm font-bold uppercase tracking-widest mb-4">Overall Score</h3>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="bg-[#FFFFFF] border border-[#CFCFCF] rounded-xl p-6 shadow-sm flex flex-col items-center justify-center text-center">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#7D7D7D] mb-4">
+              Overall Score
+            </h2>
             <div className="relative">
               <svg className="w-36 h-36 transform -rotate-90">
-                <circle cx="72" cy="72" r="64" className="text-gray-100 dark:text-gray-700 stroke-current" strokeWidth="14" fill="none" />
-                <circle cx="72" cy="72" r="64" className="text-primary stroke-current" strokeWidth="14" fill="none" strokeDasharray="402" strokeDashoffset={402 - (402 * animatedScore) / 100} style={{ transition: 'stroke-dashoffset 0.1s linear' }} />
+                <circle
+                  cx="72"
+                  cy="72"
+                  r="64"
+                  className="text-[#EBEBEB] stroke-current"
+                  strokeWidth="12"
+                  fill="none"
+                />
+                <circle
+                  cx="72"
+                  cy="72"
+                  r="64"
+                  className="text-[#252525] stroke-current"
+                  strokeWidth="12"
+                  strokeLinecap="round"
+                  fill="none"
+                  strokeDasharray="402"
+                  strokeDashoffset={402 - (402 * animatedScore) / 100}
+                  style={{ transition: 'stroke-dashoffset 0.1s linear' }}
+                />
               </svg>
               <div className="absolute inset-0 flex items-center justify-center flex-col">
-                <span className="text-5xl font-black text-gray-900 dark:text-white">{animatedScore}</span>
-                <span className="text-xs font-bold text-gray-400 mt-1 uppercase tracking-wider">/ 100</span>
+                <span className="font-heading text-4xl font-bold text-[#252525]">
+                  {animatedScore}
+                </span>
+                <span className="text-xs font-medium text-[#7D7D7D] mt-0.5">/ 100</span>
               </div>
             </div>
-            <p className="mt-6 font-bold text-gray-700 dark:text-gray-200 bg-gray-100 dark:bg-gray-700/50 px-4 py-1.5 rounded-md">{interview.role} ({interview.experience_level})</p>
+            <p className="mt-5 text-xs font-semibold text-[#252525] bg-[#EBEBEB] border border-[#CFCFCF] px-3 py-1 rounded-md">
+              {interview.role} ({interview.experience_level})
+            </p>
           </div>
 
-          <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg border border-gray-100 dark:border-gray-700 md:col-span-2">
+          <div className="bg-[#FFFFFF] border border-[#CFCFCF] rounded-xl p-6 shadow-sm md:col-span-2">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 h-full">
               <div className="flex flex-col">
-                <h3 className="flex items-center gap-2 text-green-600 dark:text-green-400 font-semibold mb-4">
-                  <CheckCircle2 className="h-5 w-5" /> Key Strengths
+                <h3 className="font-heading flex items-center gap-2 text-[#252525] font-semibold text-base mb-4">
+                  <CheckCircle2 className="h-4 w-4" />
+                  Key Strengths
                 </h3>
-                <ul className="space-y-3 flex-1">
-                  {(Array.isArray(interview.strengths) ? interview.strengths : []).map((s: string, i: number) => (
-                    <li key={i} className="flex items-start gap-2 text-gray-700 dark:text-gray-300 text-sm">
-                      <span className="mt-1 h-1.5 w-1.5 rounded-full bg-green-500 flex-shrink-0" />
-                      {s}
-                    </li>
-                  ))}
+                <ul className="space-y-2.5 flex-1">
+                  {(Array.isArray(interview.strengths) ? interview.strengths : []).map(
+                    (s: string, i: number) => (
+                      <li
+                        key={i}
+                        className="flex items-start gap-2.5 text-[#252525] text-sm leading-relaxed"
+                      >
+                        <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[#252525] shrink-0" />
+                        <span>{s}</span>
+                      </li>
+                    )
+                  )}
                   {(!Array.isArray(interview.strengths) || interview.strengths.length === 0) && (
-                    <p className="text-gray-400 italic text-sm">No specific strengths identified.</p>
+                    <p className="text-[#7D7D7D] text-sm">No specific strengths identified.</p>
                   )}
                 </ul>
               </div>
 
               <div className="flex flex-col">
-                <h3 className="flex items-center gap-2 text-red-500 dark:text-red-400 font-semibold mb-4">
-                  <AlertCircle className="h-5 w-5" /> Areas to Improve
+                <h3 className="font-heading flex items-center gap-2 text-[#C65B52] font-semibold text-base mb-4">
+                  <AlertCircle className="h-4 w-4" />
+                  Areas to Improve
                 </h3>
-                <ul className="space-y-3 flex-1">
-                  {(Array.isArray(interview.weaknesses) ? interview.weaknesses : []).map((w: string, i: number) => (
-                    <li key={i} className="flex items-start gap-2 text-gray-700 dark:text-gray-300 text-sm">
-                      <span className="mt-1 h-1.5 w-1.5 rounded-full bg-red-500 flex-shrink-0" />
-                      {w}
-                    </li>
-                  ))}
+                <ul className="space-y-2.5 flex-1">
+                  {(Array.isArray(interview.weaknesses) ? interview.weaknesses : []).map(
+                    (w: string, i: number) => (
+                      <li
+                        key={i}
+                        className="flex items-start gap-2.5 text-[#252525] text-sm leading-relaxed"
+                      >
+                        <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[#C65B52] shrink-0" />
+                        <span>{w}</span>
+                      </li>
+                    )
+                  )}
                   {(!Array.isArray(interview.weaknesses) || interview.weaknesses.length === 0) && (
-                    <p className="text-gray-400 italic text-sm">No specific weaknesses identified.</p>
+                    <p className="text-[#7D7D7D] text-sm">No specific weaknesses identified.</p>
                   )}
                 </ul>
               </div>
@@ -164,13 +217,17 @@ export const Results: React.FC = () => {
 
         {/* General Recommendations */}
         {Array.isArray(interview.recommendations) && interview.recommendations.length > 0 && (
-          <div className="glass rounded-2xl p-6 border border-olive/30">
-            <h3 className="flex items-center gap-2 text-olive dark:text-cream font-semibold mb-4">
-              <Lightbulb className="h-5 w-5" /> General Recommendations
+          <div className="bg-[#FFFFFF] border border-[#CFCFCF] rounded-xl p-6 shadow-sm">
+            <h3 className="font-heading flex items-center gap-2 text-base font-semibold text-[#252525] mb-4">
+              <Lightbulb className="h-4 w-4 text-[#D9A441]" />
+              Recommendations
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {interview.recommendations.map((rec: string, i: number) => (
-                <div key={i} className="bg-white/60 dark:bg-white/5 rounded-xl p-4 text-sm text-gray-800 dark:text-gray-200 shadow-sm border border-white/40 dark:border-white/10">
+                <div
+                  key={i}
+                  className="bg-[#F4F4F4] border border-[#CFCFCF] rounded-lg p-4 text-sm text-[#252525] leading-relaxed"
+                >
                   {rec}
                 </div>
               ))}
@@ -180,39 +237,57 @@ export const Results: React.FC = () => {
 
         {/* Detailed Question Feedback */}
         <div>
-          <h2 className="text-xl font-bold dark:text-white mb-6">Detailed Answer Feedback</h2>
-          <div className="space-y-4">
+          <h2 className="font-heading text-xl font-bold text-[#252525] mb-4">
+            Detailed Answer Feedback
+          </h2>
+          <div className="space-y-3">
             {questions.map((q, index) => {
               const answer = q.answers && q.answers.length > 0 ? q.answers[0] : null;
               const isExpanded = expandedQ === q.id;
 
               return (
-                <div key={q.id} className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden transition-all duration-200">
-                  <button 
+                <div
+                  key={q.id}
+                  className="bg-[#FFFFFF] border border-[#CFCFCF] rounded-xl overflow-hidden shadow-sm"
+                >
+                  <button
                     onClick={() => setExpandedQ(isExpanded ? null : q.id)}
-                    className="w-full px-6 py-5 flex items-start justify-between text-left hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
+                    className="w-full px-5 sm:px-6 py-4 flex items-start justify-between text-left hover:bg-[#F4F4F4]/60 transition-colors cursor-pointer"
                   >
                     <div className="pr-6">
-                      <span className="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-1 block">Question {index + 1}</span>
-                      <h3 className="text-gray-900 dark:text-white font-medium">{q.question_text}</h3>
+                      <span className="text-xs font-semibold text-[#252525] uppercase tracking-wider mb-1 block">
+                        Question {index + 1}
+                      </span>
+                      <h3 className="font-heading text-base font-semibold text-[#252525]">
+                        {q.question_text}
+                      </h3>
                     </div>
-                    {isExpanded ? <ChevronUp className="h-5 w-5 text-gray-400 flex-shrink-0 mt-1" /> : <ChevronDown className="h-5 w-5 text-gray-400 flex-shrink-0 mt-1" />}
+                    {isExpanded ? (
+                      <ChevronUp className="h-5 w-5 text-[#7D7D7D] shrink-0 mt-1" />
+                    ) : (
+                      <ChevronDown className="h-5 w-5 text-[#7D7D7D] shrink-0 mt-1" />
+                    )}
                   </button>
 
                   {isExpanded && (
-                    <div className="px-6 pb-6 pt-2 border-t border-gray-100 dark:border-gray-700">
-                      
-                      <div className="mb-6">
-                        <h4 className="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-2 uppercase tracking-wide">Your Answer</h4>
-                        <div className="bg-gray-50 dark:bg-gray-900 rounded-lg p-4 text-gray-800 dark:text-gray-300 whitespace-pre-wrap font-serif text-[15px] leading-relaxed border border-gray-100 dark:border-gray-800">
-                          {answer?.transcript || <span className="italic text-gray-400">No answer provided.</span>}
+                    <div className="px-5 sm:px-6 pb-6 pt-4 border-t border-[#CFCFCF] space-y-5">
+                      <div>
+                        <h4 className="text-xs font-semibold text-[#7D7D7D] mb-2 uppercase tracking-wider">
+                          Your Answer
+                        </h4>
+                        <div className="bg-[#F4F4F4] border border-[#CFCFCF] rounded-lg p-4 text-sm text-[#252525] whitespace-pre-wrap leading-relaxed">
+                          {answer?.transcript || (
+                            <span className="italic text-[#7D7D7D]">No answer provided.</span>
+                          )}
                         </div>
                       </div>
 
                       {answer?.feedback && (
-                        <div className="mb-6">
-                          <h4 className="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-2 uppercase tracking-wide">AI Feedback</h4>
-                          <div className="text-gray-800 dark:text-gray-300 leading-relaxed text-sm">
+                        <div>
+                          <h4 className="text-xs font-semibold text-[#7D7D7D] mb-2 uppercase tracking-wider">
+                            Evaluation Feedback
+                          </h4>
+                          <div className="text-sm text-[#252525] leading-relaxed">
                             {answer.feedback}
                           </div>
                         </div>
@@ -220,15 +295,15 @@ export const Results: React.FC = () => {
 
                       {answer?.improved_answer && (
                         <div>
-                          <h4 className="text-sm font-semibold text-gray-500 dark:text-gray-400 mb-2 uppercase tracking-wide flex items-center gap-1.5 text-green-600 dark:text-green-500">
-                            <CheckCircle2 className="h-4 w-4" /> Ideal Answer Structure
+                          <h4 className="text-xs font-semibold text-[#252525] mb-2 uppercase tracking-wider flex items-center gap-1.5">
+                            <CheckCircle2 className="h-4 w-4" />
+                            Ideal Answer Structure
                           </h4>
-                          <div className="bg-green-50 dark:bg-green-900/10 rounded-lg p-4 text-gray-800 dark:text-gray-300 whitespace-pre-wrap text-[15px] leading-relaxed border border-green-100 dark:border-green-900/30">
+                          <div className="bg-[#EBEBEB]/70 border border-[#CFCFCF] rounded-lg p-4 text-sm text-[#252525] whitespace-pre-wrap leading-relaxed">
                             {answer.improved_answer}
                           </div>
                         </div>
                       )}
-
                     </div>
                   )}
                 </div>
@@ -236,7 +311,6 @@ export const Results: React.FC = () => {
             })}
           </div>
         </div>
-
       </main>
     </div>
   );

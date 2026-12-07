@@ -1,99 +1,57 @@
 @import "tailwindcss";
 
 :root {
-  --background: #E6DCB3;
-  --foreground: #5A3219;
-  --primary: #976239;
-  --primary-foreground: #E6DCB3;
-  
-  --color-brown-dark: #5A3219;
-  --color-brown-med: #976239;
-  --color-olive: #9A9E7F;
-  --color-cream: #E6DCB3;
+  --background: #F4F4F4;
+  --surface: #FFFFFF;
+  --foreground: #252525;
+  --secondary-text: #7D7D7D;
+  --primary: #252525;
+  --primary-hover: #545454;
+  --primary-foreground: #FFFFFF;
+  --border-subtle: #CFCFCF;
+  --highlight-subtle: #EBEBEB;
+  --warning: #D9A441;
+  --error: #C65B52;
 }
 
 @theme {
   --color-background: var(--background);
+  --color-surface: var(--surface);
   --color-foreground: var(--foreground);
+  --color-secondary: var(--secondary-text);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
-  
-  --color-brown-dark: var(--color-brown-dark);
-  --color-brown-med: var(--color-brown-med);
-  --color-olive: var(--color-olive);
-  --color-cream: var(--color-cream);
+  --color-border: var(--border-subtle);
+  --color-highlight: var(--highlight-subtle);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-heading: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background-color: var(--background);
   color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* UI/UX Enhancements */
-
-/* Animated Gradient Text */
-.text-gradient {
-  background: linear-gradient(to right, var(--color-brown-dark), var(--color-brown-med), var(--color-olive));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-size: 200% auto;
-  animation: shine 3s linear infinite;
-}
-
-@keyframes shine {
-  to {
-    background-position: 200% center;
-  }
-}
-
-/* Floating Animation */
-.animate-float {
-  animation: float 6s ease-in-out infinite;
-}
-.animate-float-delayed {
-  animation: float 6s ease-in-out infinite 3s;
-}
-
-@keyframes float {
-  0% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
-  100% { transform: translateY(0px); }
-}
-
-/* Slide Up Fade In */
-.animate-slide-up {
-  animation: slideUp 0.8s ease-out forwards;
-}
-
-@keyframes slideUp {
-  0% { opacity: 0; transform: translateY(20px); }
-  100% { opacity: 1; transform: translateY(0); }
-}
-
-/* Glassmorphism */
-.glass {
-  background: rgba(255, 255, 255, 0.6);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
-}
-
-@media (prefers-color-scheme: dark) {
-  .glass {
-    background: rgba(17, 24, 39, 0.4);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-  }
+h1, h2, h3, h4, .font-heading {
+  font-family: var(--font-heading);
 }
 
 /* Audio Visualizer */
 .audio-bar {
-  width: 6px;
+  width: 5px;
   background-color: var(--primary);
-  border-radius: 9999px;
+  border-radius: 4px;
   animation: audioPulse 1.2s ease-in-out infinite;
 }
 

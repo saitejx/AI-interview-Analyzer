@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
-import { LogOut, Briefcase, ChevronRight, Loader2, Trash2 } from 'lucide-react';
+import { Briefcase, ChevronRight, Loader2, Trash2, AlertCircle } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { Navbar } from '../components/Navbar';
 
 export const Dashboard: React.FC = () => {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
-  
+
   const [role, setRole] = useState('Software Engineer');
   const [experience, setExperience] = useState('Junior');
   const [numQuestions, setNumQuestions] = useState(3);
@@ -34,15 +35,15 @@ export const Dashboard: React.FC = () => {
 
   const handleDelete = async (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
-    if (!window.confirm("Are you sure you want to delete this interview?")) return;
+    if (!window.confirm('Are you sure you want to delete this interview?')) return;
 
     try {
       const { error } = await supabase.from('interviews').delete().eq('id', id);
       if (error) throw error;
       setInterviews((prev) => prev.filter((int) => int.id !== id));
     } catch (err) {
-      console.error("Failed to delete interview:", err);
-      alert("Failed to delete interview.");
+      console.error('Failed to delete interview:', err);
+      alert('Failed to delete interview.');
     }
   };
 
@@ -50,23 +51,21 @@ export const Dashboard: React.FC = () => {
     e.preventDefault();
     setIsGenerating(true);
     setError(null);
-    
+
     try {
-      // 1. Get the current user's JWT session to send to the backend
       const { data: { session } } = await supabase.auth.getSession();
-      
+
       if (!session) {
-        throw new Error("You must be logged in to generate an interview.");
+        throw new Error('You must be logged in to generate an interview.');
       }
 
-      // 2. Call the backend API
       const response = await fetch('http://localhost:5001/api/interviews/generate', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${session.access_token}`
+          'Authorization': `Bearer ${session.access_token}`,
         },
-        body: JSON.stringify({ role, experience_level: experience, num_questions: numQuestions })
+        body: JSON.stringify({ role, experience_level: experience, num_questions: numQuestions }),
       });
 
       if (!response.ok) {
@@ -75,10 +74,7 @@ export const Dashboard: React.FC = () => {
       }
 
       const data = await response.json();
-      
-      // 3. Navigate to the interview room with the new ID
       navigate(`/interview/${data.interviewId}`);
-      
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -87,82 +83,76 @@ export const Dashboard: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-cream to-olive/30 dark:from-brown-dark dark:to-black relative overflow-hidden text-gray-900 dark:text-gray-100">
+    <div className="min-h-screen bg-[#F4F4F4] text-[#252525] flex flex-col">
+      <Navbar
+        variant="app"
+        userLabel={user?.user_metadata?.full_name || user?.email}
+        onSignOut={signOut}
+      />
 
-      <nav className="glass border-b border-white/20 dark:border-gray-700/50 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-16 items-center">
-            <h1 className="text-xl font-bold dark:text-white flex items-center gap-2">
-              <Briefcase className="h-6 w-6 text-primary" />
-              Interview Dashboard
-            </h1>
-            <div className="flex items-center gap-4">
-              <span className="text-sm text-gray-700 dark:text-gray-200 hidden sm:block font-medium">
-                {user?.user_metadata?.full_name || user?.email}
-              </span>
-              <button
-                onClick={signOut}
-                className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400 transition-colors bg-white/50 dark:bg-gray-800/50 px-3 py-1.5 rounded-md shadow-sm hover:shadow"
-              >
-                <LogOut className="h-4 w-4" />
-                <span className="hidden sm:inline">Sign out</span>
-              </button>
-            </div>
-          </div>
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+        <div className="mb-8">
+          <h1 className="font-heading text-2xl sm:text-3xl font-bold tracking-tight text-[#252525]">
+            Interview Workspace
+          </h1>
+          <p className="mt-1 text-sm text-[#7D7D7D]">
+            Configure a new mock interview or review feedback from completed sessions.
+          </p>
         </div>
-      </nav>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 relative z-10">
-        <div className="grid md:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Create New Interview Section */}
-          <div className="glass rounded-2xl shadow-xl p-8 animate-slide-up">
-            <h2 className="text-2xl font-bold mb-2 dark:text-white">Start New Interview</h2>
-            <p className="text-gray-600 dark:text-gray-300 mb-6 text-sm">
-              Configure your mock interview and let AI generate realistic questions for you.
+          <div className="lg:col-span-5 bg-[#FFFFFF] border border-[#CFCFCF] rounded-xl p-6 shadow-sm">
+            <h2 className="font-heading text-lg font-semibold text-[#252525] mb-1">
+              Start New Interview
+            </h2>
+            <p className="text-sm text-[#7D7D7D] mb-6">
+              Select your target role and seniority to generate tailored questions.
             </p>
-            
+
             {error && (
-              <div className="bg-red-50/80 backdrop-blur-md dark:bg-red-900/40 text-red-600 dark:text-red-400 p-3 rounded-lg mb-6 text-sm border border-red-200/50 dark:border-red-800/50">
-                {error}
+              <div className="mb-5 p-3.5 rounded-lg bg-[#C65B52]/10 border border-[#C65B52]/30 flex items-start gap-2.5 text-[#C65B52]">
+                <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
+                <p className="text-sm font-medium">{error}</p>
               </div>
             )}
 
-            <form onSubmit={handleGenerate} className="space-y-6">
+            <form onSubmit={handleGenerate} className="space-y-5">
               <div>
-                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
+                <label className="block text-xs font-semibold text-[#252525] mb-1.5">
                   Target Role
                 </label>
                 <select
                   value={role}
                   onChange={(e) => setRole(e.target.value)}
-                  className="w-full px-4 py-2.5 border border-gray-200 dark:border-white/10 rounded-xl shadow-sm bg-white/80 dark:bg-white/5 backdrop-blur-md text-gray-900 dark:text-white focus:ring-2 focus:ring-primary focus:border-primary transition-all outline-none"
+                  className="w-full px-3.5 py-2.5 text-sm border border-[#CFCFCF] rounded-lg bg-[#FFFFFF] text-[#252525] focus:outline-none focus:ring-2 focus:ring-[#252525]/20 focus:border-[#252525] transition-colors"
                 >
-                  <option value="Software Engineer" className="bg-white dark:bg-brown-dark text-gray-900 dark:text-white">Software Engineer</option>
-                  <option value="Frontend Developer" className="bg-white dark:bg-brown-dark text-gray-900 dark:text-white">Frontend Developer</option>
-                  <option value="Backend Developer" className="bg-white dark:bg-brown-dark text-gray-900 dark:text-white">Backend Developer</option>
-                  <option value="Full Stack Developer" className="bg-white dark:bg-brown-dark text-gray-900 dark:text-white">Full Stack Developer</option>
-                  <option value="Data Scientist" className="bg-white dark:bg-brown-dark text-gray-900 dark:text-white">Data Scientist</option>
-                  <option value="Data Analyst" className="bg-white dark:bg-brown-dark text-gray-900 dark:text-white">Data Analyst</option>
-                  <option value="Machine Learning Engineer" className="bg-white dark:bg-brown-dark text-gray-900 dark:text-white">Machine Learning Engineer</option>
-                  <option value="Product Manager" className="bg-white dark:bg-brown-dark text-gray-900 dark:text-white">Product Manager</option>
-                  <option value="DevOps Engineer" className="bg-white dark:bg-brown-dark text-gray-900 dark:text-white">DevOps Engineer</option>
+                  <option value="Software Engineer">Software Engineer</option>
+                  <option value="Frontend Developer">Frontend Developer</option>
+                  <option value="Backend Developer">Backend Developer</option>
+                  <option value="Full Stack Developer">Full Stack Developer</option>
+                  <option value="Data Scientist">Data Scientist</option>
+                  <option value="Data Analyst">Data Analyst</option>
+                  <option value="Machine Learning Engineer">Machine Learning Engineer</option>
+                  <option value="Product Manager">Product Manager</option>
+                  <option value="DevOps Engineer">DevOps Engineer</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
+                <label className="block text-xs font-semibold text-[#252525] mb-1.5">
                   Experience Level
                 </label>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-3 gap-2.5">
                   {['Junior', 'Mid-Level', 'Senior'].map((level) => (
                     <button
                       key={level}
                       type="button"
                       onClick={() => setExperience(level)}
-                      className={`py-2.5 px-3 text-sm font-semibold rounded-xl border backdrop-blur-sm transition-all hover:scale-105 active:scale-95 ${
-                        experience === level 
-                          ? 'bg-primary/90 border-primary text-white shadow-lg shadow-primary/30' 
-                          : 'bg-white/50 dark:bg-white/5 border-gray-200 dark:border-white/10 text-gray-700 dark:text-gray-300 hover:bg-white/80 dark:hover:bg-white/10'
+                      className={`py-2 px-3 text-xs sm:text-sm font-medium rounded-lg border transition-colors cursor-pointer ${
+                        experience === level
+                          ? 'bg-[#252525] border-[#252525] text-white'
+                          : 'bg-[#FFFFFF] border-[#CFCFCF] text-[#7D7D7D] hover:bg-[#EBEBEB] hover:text-[#252525]'
                       }`}
                     >
                       {level}
@@ -172,18 +162,23 @@ export const Dashboard: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1.5">
-                  Number of Questions ({numQuestions})
-                </label>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-xs font-semibold text-[#252525]">
+                    Number of Questions
+                  </label>
+                  <span className="text-xs font-semibold text-[#252525] bg-[#EBEBEB] px-2 py-0.5 rounded-md border border-[#CFCFCF]">
+                    {numQuestions}
+                  </span>
+                </div>
                 <input
                   type="range"
                   min="1"
                   max="5"
                   value={numQuestions}
-                  onChange={(e) => setNumQuestions(parseInt(e.target.value))}
-                  className="w-full h-2.5 bg-white/60 dark:bg-gray-700/60 rounded-lg appearance-none cursor-pointer accent-primary border border-white/40 dark:border-gray-600/50 shadow-inner"
+                  onChange={(e) => setNumQuestions(parseInt(e.target.value, 10))}
+                  className="w-full h-2 bg-[#EBEBEB] rounded-lg appearance-none cursor-pointer accent-[#252525]"
                 />
-                <div className="flex justify-between text-xs font-medium text-gray-500 dark:text-gray-400 mt-2">
+                <div className="flex justify-between text-xs text-[#7D7D7D] mt-1.5">
                   <span>1 (Quick)</span>
                   <span>5 (Thorough)</span>
                 </div>
@@ -192,17 +187,17 @@ export const Dashboard: React.FC = () => {
               <button
                 type="submit"
                 disabled={isGenerating}
-                className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl shadow-lg shadow-primary/20 text-sm font-bold text-white bg-primary hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-all hover:shadow-xl hover:-translate-y-0.5 disabled:opacity-70 disabled:hover:translate-y-0"
+                className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-sm font-medium text-white bg-[#252525] hover:bg-[#545454] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#252525] transition-colors disabled:opacity-60 cursor-pointer"
               >
                 {isGenerating ? (
                   <>
-                    <Loader2 className="h-5 w-5 animate-spin" />
+                    <Loader2 className="h-4 w-4 animate-spin" />
                     Generating Questions...
                   </>
                 ) : (
                   <>
                     Start Interview
-                    <ChevronRight className="h-5 w-5" />
+                    <ChevronRight className="h-4 w-4" />
                   </>
                 )}
               </button>
@@ -210,65 +205,84 @@ export const Dashboard: React.FC = () => {
           </div>
 
           {/* History Section */}
-          <div className="glass rounded-2xl shadow-xl p-8 flex flex-col animate-slide-up" style={{ animationDelay: '0.1s' }}>
-             <h2 className="text-2xl font-bold mb-2 dark:text-white">Recent Interviews</h2>
-             <p className="text-gray-600 dark:text-gray-300 mb-6 text-sm">
-                Your past performance and feedback.
-             </p>
-             
-             {interviews.length === 0 ? (
-               <div className="flex-1 flex flex-col items-center justify-center py-12 text-center bg-white/30 dark:bg-brown-dark/30 backdrop-blur-sm border-2 border-dashed border-white/50 dark:border-white/10 rounded-xl">
-                  <div className="h-16 w-16 bg-brown-med/20 dark:bg-brown-med/30 rounded-full flex items-center justify-center mb-4">
-                    <Briefcase className="h-8 w-8 text-primary/70" />
-                  </div>
-                  <h3 className="text-lg font-bold text-gray-900 dark:text-white">No interviews yet</h3>
-                  <p className="mt-1 text-sm font-medium text-gray-500 dark:text-gray-400">
-                    Generate your first mock interview to get started.
-                  </p>
-               </div>
-             ) : (
-               <div className="flex-1 overflow-y-auto pr-2 space-y-3">
-                 {interviews.map((int: any) => (
-                   <div 
-                     key={int.id} 
-                     onClick={() => navigate(int.status === 'completed' ? `/results/${int.id}` : `/interview/${int.id}`)}
-                     className="bg-white/60 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl p-4 cursor-pointer hover:bg-white/90 dark:hover:bg-white/10 transition-all hover:shadow-md hover:-translate-y-0.5 flex items-center justify-between group"
-                   >
-                     <div>
-                       <h3 className="font-bold text-gray-900 dark:text-white group-hover:text-primary transition-colors">{int.role}</h3>
-                       <div className="flex items-center gap-3 text-xs font-medium text-gray-500 dark:text-gray-400 mt-1.5">
-                         <span className="bg-gray-100 dark:bg-white/10 px-2.5 py-0.5 rounded-md text-gray-700 dark:text-gray-300">{int.experience_level}</span>
-                         <span>{new Date(int.created_at).toLocaleDateString()}</span>
-                       </div>
-                     </div>
-                     <div className="flex items-center gap-3">
-                       {int.status === 'completed' ? (
-                         <div className="flex flex-col items-end mr-2">
-                           <span className="text-base font-black text-primary">{int.overall_score || 0}<span className="text-xs text-gray-400 font-bold">/100</span></span>
-                           <span className="text-[9px] uppercase font-bold tracking-wider text-gray-500">Score</span>
-                         </div>
-                       ) : (
-                         <span className="text-xs px-2.5 py-1 bg-yellow-100 text-yellow-800 dark:bg-yellow-900/50 dark:text-yellow-400 rounded-md font-bold shadow-sm mr-2">
-                           Incomplete
-                         </span>
-                       )}
-                       
-                       <button
-                         onClick={(e) => handleDelete(e, int.id)}
-                         className="h-8 w-8 rounded-md bg-red-100/50 dark:bg-red-900/30 flex items-center justify-center hover:bg-red-200 dark:hover:bg-red-800/50 transition-colors z-10"
-                         title="Delete Interview"
-                       >
-                         <Trash2 className="h-4 w-4 text-red-600 dark:text-red-400" />
-                       </button>
+          <div className="lg:col-span-7 bg-[#FFFFFF] border border-[#CFCFCF] rounded-xl p-6 shadow-sm flex flex-col">
+            <div className="flex items-center justify-between mb-1">
+              <h2 className="font-heading text-lg font-semibold text-[#252525]">
+                Recent Interviews
+              </h2>
+              {interviews.length > 0 && (
+                <span className="text-xs font-medium text-[#7D7D7D]">
+                  {interviews.length} {interviews.length === 1 ? 'session' : 'sessions'}
+                </span>
+              )}
+            </div>
+            <p className="text-sm text-[#7D7D7D] mb-6">
+              Select a session to view results or resume an incomplete interview.
+            </p>
 
-                       <div className="h-8 w-8 rounded-md bg-gray-100/50 dark:bg-white/5 flex items-center justify-center group-hover:bg-primary/10 transition-colors">
-                         <ChevronRight className="h-4 w-4 text-gray-400 group-hover:text-primary transition-colors" />
-                       </div>
-                     </div>
-                   </div>
-                 ))}
-               </div>
-             )}
+            {interviews.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-14 px-4 text-center bg-[#F4F4F4]/60 border border-dashed border-[#CFCFCF] rounded-lg">
+                <div className="h-11 w-11 rounded-lg bg-[#EBEBEB] border border-[#CFCFCF] flex items-center justify-center mb-3 text-[#252525]">
+                  <Briefcase className="h-5 w-5" />
+                </div>
+                <h3 className="font-heading text-base font-semibold text-[#252525]">
+                  No interviews yet
+                </h3>
+                <p className="mt-1 text-sm text-[#7D7D7D] max-w-xs">
+                  Configure your target role on the left to generate your first mock interview.
+                </p>
+              </div>
+            ) : (
+              <div className="divide-y divide-[#CFCFCF] border border-[#CFCFCF] rounded-lg overflow-hidden">
+                {interviews.map((int: any) => (
+                  <div
+                    key={int.id}
+                    onClick={() =>
+                      navigate(int.status === 'completed' ? `/results/${int.id}` : `/interview/${int.id}`)
+                    }
+                    className="bg-[#FFFFFF] hover:bg-[#F4F4F4]/70 px-4 py-3.5 cursor-pointer transition-colors flex items-center justify-between gap-4 group"
+                  >
+                    <div className="min-w-0">
+                      <h3 className="font-heading text-sm sm:text-base font-semibold text-[#252525] group-hover:text-[#252525] transition-colors truncate">
+                        {int.role}
+                      </h3>
+                      <div className="flex items-center gap-2.5 text-xs text-[#7D7D7D] mt-1">
+                        <span className="bg-[#EBEBEB] text-[#252525] border border-[#CFCFCF] px-2 py-0.5 rounded-md font-medium">
+                          {int.experience_level}
+                        </span>
+                        <span>{new Date(int.created_at).toLocaleDateString()}</span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-3 shrink-0">
+                      {int.status === 'completed' ? (
+                        <div className="text-right mr-1">
+                          <span className="font-heading text-base font-bold text-[#252525]">
+                            {int.overall_score || 0}
+                          </span>
+                          <span className="text-xs text-[#7D7D7D]">/100</span>
+                        </div>
+                      ) : (
+                        <span className="text-xs px-2.5 py-1 bg-[#D9A441]/15 text-[#9A6F1B] border border-[#D9A441]/30 rounded-md font-medium mr-1">
+                          Incomplete
+                        </span>
+                      )}
+
+                      <button
+                        onClick={(e) => handleDelete(e, int.id)}
+                        className="h-8 w-8 rounded-lg border border-transparent hover:border-[#C65B52]/30 hover:bg-[#C65B52]/10 flex items-center justify-center text-[#7D7D7D] hover:text-[#C65B52] transition-colors cursor-pointer"
+                        title="Delete Interview"
+                        aria-label="Delete Interview"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+
+                      <ChevronRight className="h-4 w-4 text-[#7D7D7D] group-hover:text-[#252525] transition-colors" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </main>
